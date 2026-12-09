@@ -272,7 +272,7 @@ export function renderSparkline(path) {
 
 const logoHtml = (r) =>
   r.logo
-    ? `<picture><source media="(prefers-color-scheme: dark)" srcset="${r.logoDark}"><img src="${r.logo}" width="20" height="20" alt=""></picture> `
+    ? `<picture><source media="(prefers-color-scheme: dark)" srcset="${r.logoDark}"><img src="${r.logo}" width="20" height="20" alt=""></picture>&nbsp;`
     : '';
 
 // Keeps a cell's text on one line so the table doesn't wrap mid-value.
