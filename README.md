@@ -3,14 +3,14 @@
 Hi! I'm currently doing my Master's in Data Science at Harvard, and I especially love building in sports. Always happy to [connect](https://www.linkedin.com/in/danielwang22) with new people!
 
 <!-- ratings:start -->
-| Team | League rank | Elo | Next game | Win chance |
-|---|---|---:|---|---:|
-| Celtics | **2nd** of 30 | 1664 ▲13 | Sun @ BKN | 79% |
-| UCLA basketball | **17th** of 365 | 1680 ▲14 | Sun @ WASH | 59% |
-| Bruins | **13th** of 32 | 1518 ▼7 | Thu @ TB | 42% |
-| Patriots | **12th** of 32 | 1574 ▲14 | Thu vs MIN | 53% |
-| UCLA football | **33rd** of 138 | 1605 ▼18 | Dec 31 vs SMU | 56% |
-| Red Sox | **8th** of 30 | 1518 | Opening Day, Mar 24 | — |
+| Team | League rank | Elo | Season | Next game | Win chance |
+|---|---|---:|:---:|---|---:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500-dark/bos.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bos.png&w=40&h=40" width="20" height="20" alt=""></picture> Celtics | **2nd**&nbsp;of&nbsp;30 | 1664&nbsp;▲13 | <img src="./elo/charts/nba-2.svg" width="100" height="26" alt=""> | Sun&nbsp;@&nbsp;BKN | 79% |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/26.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/26.png&w=40&h=40" width="20" height="20" alt=""></picture> UCLA&nbsp;basketball | **17th**&nbsp;of&nbsp;365 | 1680&nbsp;▲14 | <img src="./elo/charts/cbb-26.svg" width="100" height="26" alt=""> | Sun&nbsp;@&nbsp;WASH | 59% |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500-dark/bos.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/bos.png&w=40&h=40" width="20" height="20" alt=""></picture> Bruins | **13th**&nbsp;of&nbsp;32 | 1518&nbsp;▼7 | <img src="./elo/charts/nhl-1.svg" width="100" height="26" alt=""> | Thu&nbsp;@&nbsp;TB | 42% |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/ne.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/ne.png&w=40&h=40" width="20" height="20" alt=""></picture> Patriots | **12th**&nbsp;of&nbsp;32 | 1574&nbsp;▲14 | <img src="./elo/charts/nfl-17.svg" width="100" height="26" alt=""> | Thu&nbsp;vs&nbsp;MIN | 53% |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/26.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/26.png&w=40&h=40" width="20" height="20" alt=""></picture> UCLA&nbsp;football | **33rd**&nbsp;of&nbsp;138 | 1605&nbsp;▼18 | <img src="./elo/charts/cfb-26.svg" width="100" height="26" alt=""> | Dec&nbsp;31&nbsp;vs&nbsp;SMU | 56% |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500-dark/bos.png&w=40&h=40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/bos.png&w=40&h=40" width="20" height="20" alt=""></picture> Red&nbsp;Sox | **8th**&nbsp;of&nbsp;30 | 1518 | <img src="./elo/charts/mlb-2.svg" width="100" height="26" alt=""> | Opening&nbsp;Day,&nbsp;Mar&nbsp;24 | — |
 <!-- ratings:end -->
 
 <sub>[How the ratings work](./elo/README.md)</sub>
