@@ -19,6 +19,36 @@ jobs:
       - run: node elo/update.mjs
       - name: Commit if anything changed
         run: |
+          git add README.md elo/cache.json elo/charts
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update team ratings"
+          git push
+name: Update team ratings
+
+on:
+  schedule:
+    - cron: "17 10 * * *" # every morning, around 5 a.m. Eastern
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node elo/update.mjs
+      - name: Commit if anything changed
+        run: |
           git add README.md elo/cache.json
           if git diff --cached --quiet; then
             echo "No changes"
