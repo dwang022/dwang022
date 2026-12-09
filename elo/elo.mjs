@@ -289,7 +289,8 @@ export function renderTable(rows, now = new Date(), chartDir = './elo/charts') {
     if (r.openingDay) next = `Opening Day, ${new Date(r.next.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })}`;
     else if (r.inSeason) next = `${when(r.next.date, now)} ${r.next.home || r.next.neutral ? 'vs' : '@'} ${r.next.opp}`;
     const win = r.inSeason ? `${Math.round(r.win * 100)}%` : '—';
-    const chart = r.path?.length > 1 ? `<img src="${chartDir}/${r.slug}.svg" width="100" height="26" alt="">` : '';
+    // Offseason teams get a dash, like the win chance, until their next season starts.
+    const chart = r.inSeason && r.path?.length > 1 ? `<img src="${chartDir}/${r.slug}.svg" width="100" height="26" alt="">` : '—';
     lines.push(`| ${logoHtml(r)}${nb(r.label)} | **${ordinal(r.rank)}**&nbsp;of&nbsp;${r.of} | ${nb(elo)} | ${chart} | ${nb(next)} | ${win} |`);
   }
   return lines.join('\n');
