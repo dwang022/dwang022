@@ -80,6 +80,15 @@ async function leagueMembers(L, year) {
   return new Set(j.sports[0].leagues[0].teams.map((t) => t.team.id));
 }
 
+// Small versions of the team's logo, with a separate one for GitHub's dark theme when ESPN has it.
+async function teamLogos(L, id) {
+  const t = (await getJson(`${SITE}${L.sport}/teams/${id}`)).team || {};
+  const find = (rel) => (t.logos || []).find((l) => rel.every((r) => l.rel.includes(r)) && l.rel.length === rel.length + 1)?.href;
+  const small = (href) => (href ? `https://a.espncdn.com/combiner/i?img=${href.replace('https://a.espncdn.com', '')}&w=40&h=40` : null);
+  const logo = small(find(['default']) || t.logos?.[0]?.href);
+  return { logo, logoDark: small(find(['dark'])) || logo };
+}
+
 const scoreOf = (s) => Number(typeof s === 'object' && s !== null ? s.value : s);
 
 async function seasonGames(L, teamIds, year, types) {
@@ -142,22 +151,30 @@ export async function buildRatings(now = new Date(), cache = {}) {
     const members = await leagueMembers(L, year);
     const start = (id) => (members.has(id) ? AVERAGE : OUTSIDER);
 
-    // Last season, from scratch (or from the cache).
+    const mine = MY_TEAMS.filter((t) => t.league === lg).map((t) => t.id);
+
+    // Last season, from scratch (or from the cache), plus how my teams' ratings moved during it.
     const key = `${lg}-${year - 1}`;
     let lastSeason = cache[key];
+    let lastSeasonPaths = cache[`${key}:mine`];
     let lastSeasonGames = 'cached';
-    if (!lastSeason) {
+    if (!lastSeason || !lastSeasonPaths) {
       const prev = await seasonGames(L, members, year - 1, [2, 3]);
       const R = new Map();
-      for (const g of prev.played) playGame(R, L, g, start);
+      const paths = Object.fromEntries(mine.map((id) => [id, [start(id)]]));
+      for (const g of prev.played) {
+        playGame(R, L, g, start);
+        for (const id of [g.home, g.away]) if (paths[id]) paths[id].push(Math.round(R.get(id)));
+      }
       lastSeason = Object.fromEntries(R);
+      lastSeasonPaths = paths;
       cache[key] = lastSeason;
+      cache[`${key}:mine`] = lastSeasonPaths;
       lastSeasonGames = prev.played.length;
     }
 
     // This season starts from last season, pulled partway back to average.
     const R = new Map(Object.entries(lastSeason).map(([id, r]) => [id, r + (start(id) - r) * L.regress]));
-    const mine = MY_TEAMS.filter((t) => t.league === lg).map((t) => t.id);
     const cur = await seasonGames(L, members, year, type >= 3 ? [2, 3] : [2]);
     if (type < 3) {
       const post = await seasonGames(L, mine, year, [3]);
@@ -168,10 +185,12 @@ export async function buildRatings(now = new Date(), cache = {}) {
       cur.upcoming.sort((a, b) => a.date.localeCompare(b.date));
     }
     const lastChange = new Map();
+    const paths = Object.fromEntries(mine.map((id) => [id, [Math.round(R.get(id) ?? start(id))]]));
     for (const g of cur.played) {
       const change = playGame(R, L, g, start);
       lastChange.set(g.home, change);
       lastChange.set(g.away, -change);
+      for (const id of [g.home, g.away]) if (paths[id]) paths[id].push(Math.round(R.get(id)));
     }
     // Before a season starts, show where teams finished last season.
     const ratings = cur.played.length ? R : new Map(Object.entries(lastSeason));
@@ -186,6 +205,10 @@ export async function buildRatings(now = new Date(), cache = {}) {
       const row = {
         label: t.label,
         league: lg,
+        slug: `${lg}-${t.id}`,
+        ...(await teamLogos(L, t.id)),
+        // This season's rating path, or last season's if this one hasn't started.
+        path: playedThisSeason ? paths[t.id] : lastSeasonPaths[t.id] || [],
         team: next?.name[t.id] ?? cur.played.find((g) => g.home === t.id || g.away === t.id)?.name[t.id],
         rank: table.indexOf(t.id) + 1,
         of: table.length,
@@ -226,9 +249,39 @@ function when(dateStr, now) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: tz });
 }
 
-export function renderTable(rows, now = new Date()) {
+// A small line chart of a team's rating over the season: green if it ended higher than it started, red if lower.
+export function renderSparkline(path) {
+  const W = 100, H = 26, PAD = 3;
+  if (path.length < 2) return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"/>\n`;
+  const lo = Math.min(...path), hi = Math.max(...path);
+  const span = Math.max(hi - lo, 20); // keep tiny wobbles looking tiny
+  const mid = (lo + hi) / 2;
+  const x = (i) => PAD + (i * (W - 2 * PAD)) / (path.length - 1);
+  const y = (v) => H / 2 - ((v - mid) / span) * (H - 2 * PAD);
+  const pts = path.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const color = path.at(-1) >= path[0] ? '#2da44e' : '#cf222e';
+  const [ex, ey] = [x(path.length - 1), y(path.at(-1))];
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<line x1="${PAD}" y1="${y(path[0]).toFixed(1)}" x2="${W - PAD}" y2="${y(path[0]).toFixed(1)}" stroke="#8b949e" stroke-opacity="0.45" stroke-dasharray="2 3"/>` +
+    `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.5" fill="${color}"/>` +
+    `</svg>\n`
+  );
+}
+
+const logoHtml = (r) =>
+  r.logo
+    ? `<picture><source media="(prefers-color-scheme: dark)" srcset="${r.logoDark}"><img src="${r.logo}" width="20" height="20" alt=""></picture> `
+    : '';
+
+// Keeps a cell's text on one line so the table doesn't wrap mid-value.
+const nb = (s) => String(s).replace(/ /g, '&nbsp;');
+
+// chartDir: where the README finds the chart images, relative to the README.
+export function renderTable(rows, now = new Date(), chartDir = './elo/charts') {
   const ordered = [...rows.filter((r) => r.inSeason), ...rows.filter((r) => !r.inSeason)];
-  const lines = ['| Team | League rank | Elo | Next game | Win chance |', '|---|---|---:|---|---:|'];
+  const lines = ['| Team | League rank | Elo | Season | Next game | Win chance |', '|---|---|---:|:---:|---|---:|'];
   for (const r of ordered) {
     let elo = String(r.elo);
     if (r.inSeason && r.change) elo += r.change > 0 ? ` ▲${r.change}` : ` ▼${-r.change}`;
@@ -236,7 +289,8 @@ export function renderTable(rows, now = new Date()) {
     if (r.openingDay) next = `Opening Day, ${new Date(r.next.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })}`;
     else if (r.inSeason) next = `${when(r.next.date, now)} ${r.next.home || r.next.neutral ? 'vs' : '@'} ${r.next.opp}`;
     const win = r.inSeason ? `${Math.round(r.win * 100)}%` : '—';
-    lines.push(`| ${r.label} | **${ordinal(r.rank)}** of ${r.of} | ${elo} | ${next} | ${win} |`);
+    const chart = r.path?.length > 1 ? `<img src="${chartDir}/${r.slug}.svg" width="100" height="26" alt="">` : '';
+    lines.push(`| ${logoHtml(r)}${nb(r.label)} | **${ordinal(r.rank)}**&nbsp;of&nbsp;${r.of} | ${nb(elo)} | ${chart} | ${nb(next)} | ${win} |`);
   }
   return lines.join('\n');
 }
